@@ -11,7 +11,7 @@ const poolEmpleados = new Pool({
 });
 
 const poolBiblioteca = new Pool({
-    connectionString: process.env.DATABASE_URL_BILIOTECA,
+    connectionString: process.env.DATABASE_URL_BIBLIOTECA,
     ssl: { rejectUnauthorized: false }
 });
 
