@@ -1,0 +1,6 @@
+node_modules/
+.env
+data/*.xlsx
+data/inventario_limpio.json
+reportes/
+*.pdf

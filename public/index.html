@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Biblioteca CUBO — Archivo y Préstamos</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="./css/library-theme.css" />
+</head>
+<body>
+
+  <!-- ==================== VISTA DE ACCESO (AMBIENTE DE BIBLIOTECA) ==================== -->
+  <section id="view-auth" class="auth-scene">
+    <!-- Repisa superior decorativa con libros -->
+    <div class="bookshelf-strip shelf-top" aria-hidden="true">
+      <div class="book-spines-row">
+        <span class="spine s-burgundy h-md"></span>
+        <span class="spine s-forest h-lg"></span>
+        <span class="spine s-navy h-sm"></span>
+        <span class="spine s-ochre h-lg"></span>
+        <span class="spine s-leather h-md tilted"></span>
+        <span class="spine s-teal h-lg"></span>
+        <span class="spine s-plum h-sm"></span>
+        <span class="spine s-gold h-md"></span>
+        <span class="spine s-forest h-lg"></span>
+        <span class="spine s-burgundy h-md"></span>
+        <span class="spine s-navy h-lg"></span>
+        <span class="spine s-ochre h-sm"></span>
+      </div>
+      <div class="wooden-plank"></div>
+    </div>
+
+    <div class="auth-stage">
+      <!-- Pila lateral izquierda de libros (visible en pantallas medianas/grandes) -->
+      <aside class="side-book-stack stack-left" aria-hidden="true">
+        <svg viewBox="0 0 180 220" class="books-illustration">
+          <rect x="18" y="165" width="144" height="26" rx="4" fill="#5c2c1d" stroke="#2c1810" stroke-width="2"/>
+          <rect x="26" y="170" width="128" height="16" rx="2" fill="#f6efe2"/>
+          <rect x="28" y="137" width="132" height="28" rx="4" fill="#2d5a43" stroke="#1b3829" stroke-width="2"/>
+          <line x1="40" y1="143" x2="40" y2="159" stroke="#d4a359" stroke-width="3"/>
+          <line x1="146" y1="143" x2="146" y2="159" stroke="#d4a359" stroke-width="3"/>
+          <rect x="22" y="111" width="126" height="26" rx="4" fill="#8b3a2b" stroke="#3e1912" stroke-width="2"/>
+          <rect x="30" y="116" width="110" height="16" rx="2" fill="#fdf8f0"/>
+          <rect x="34" y="85" width="118" height="26" rx="4" fill="#1e3a5f" stroke="#102138" stroke-width="2"/>
+          <line x1="48" y1="91" x2="138" y2="91" stroke="#d4a359" stroke-width="2"/>
+          <line x1="48" y1="105" x2="138" y2="105" stroke="#d4a359" stroke-width="2"/>
+          <path d="M98 85 L98 122 L106 115 L114 122 L114 85 Z" fill="#d4a359"/>
+        </svg>
+        <p class="library-quote">“Un libro abierto es un cerebro que habla.”</p>
+      </aside>
+
+      <!-- Tarjeta central de Login / OTP / Recuperación -->
+      <div class="auth-card parchment-card">
+        <div class="auth-header">
+          <div class="crest-emblem">
+            <img id="tv-logo" src="./CuboSanLuisTalpa (1) (1) blanco (1).png" alt="Logo del lugar">
+          </div>
+          <span class="eyebrow">CUBO SAN LUIS TALPA</span>
+          <h1>Sala de Biblioteca</h1>
+          <p>Catálogo general, control de préstamos y archivo mensual</p>
+        </div>
+
+        <!-- Formulario 1: Login -->
+        <form id="form-login" class="auth-form">
+          <h2>Acceso del Personal</h2>
+          <div id="err-login" class="alert alert-error hidden"></div>
+
+          <div class="form-group">
+            <label for="login-correo">Correo</label>
+            <input type="email" id="login-correo" placeholder="empleado@gmail.com" required />
+          </div>
+
+          <div class="form-group">
+            <label for="login-password">Contraseña</label>
+            <input type="password" id="login-password" placeholder="••••••••" required />
+          </div>
+
+          <button type="submit" id="btn-login" class="btn btn-primary btn-block">
+            Iniciar sesión  
+          </button>
+
+          <div class="auth-footer-links">
+            <button type="button" id="btn-ir-forgot" class="btn-link">
+              ¿Olvidaste tu contraseña?
+            </button>
+          </div>
+        </form>
+
+        <!-- Formulario 2: Código OTP -->
+        <form id="form-otp" class="auth-form hidden">
+          <h2>Verificación en Dos Pasos</h2>
+          <p class="form-note">
+            Enviamos una clave temporal de 6 dígitos a <strong id="lbl-otp-correo"></strong>.
+          </p>
+          <div id="err-otp" class="alert alert-error hidden"></div>
+
+          <div class="form-group">
+            <label for="otp-codigo">Código de verificación</label>
+            <input
+              type="text"
+              id="otp-codigo"
+              maxlength="6"
+              inputmode="numeric"
+              pattern="\d{6}"
+              placeholder="000000"
+              class="input-otp"
+              required
+            />
+          </div>
+
+          <button type="submit" id="btn-verify-otp" class="btn btn-primary btn-block">
+            Entrar a la Biblioteca
+          </button>
+
+          <div class="auth-footer-links">
+            <button type="button" class="btn-link btn-volver-login">← Regresar al inicio</button>
+          </div>
+        </form>
+
+        <!-- Formulario 3: Recuperar contraseña (Paso 1) -->
+        <form id="form-forgot-1" class="auth-form hidden">
+          <h2>Recuperar Contraseña</h2>
+          <p class="form-note">Ingresa tu correo registrado para recibir un código de restablecimiento.</p>
+          <div id="err-forgot-1" class="alert alert-error hidden"></div>
+
+          <div class="form-group">
+            <label for="forgot-correo">Correo institucional</label>
+            <input type="email" id="forgot-correo" placeholder="empleado@cubo.gob.sv" required />
+          </div>
+
+          <button type="submit" id="btn-forgot-1" class="btn btn-primary btn-block">
+            Enviar Código
+          </button>
+
+          <div class="auth-footer-links">
+            <button type="button" class="btn-link btn-volver-login">← Regresar al inicio</button>
+          </div>
+        </form>
+
+        <!-- Formulario 4: Recuperar contraseña (Paso 2) -->
+        <form id="form-forgot-2" class="auth-form hidden">
+          <h2>Establecer Nueva Contraseña</h2>
+          <p class="form-note">Usa al menos 8 caracteres con mayúscula, minúscula, número y símbolo.</p>
+          <div id="err-forgot-2" class="alert alert-error hidden"></div>
+
+          <div class="form-group">
+            <label for="forgot-codigo">Código recibido</label>
+            <input type="text" id="forgot-codigo" maxlength="6" inputmode="numeric" placeholder="000000" required />
+          </div>
+
+          <div class="form-group">
+            <label for="forgot-pass-1">Nueva contraseña</label>
+            <input type="password" id="forgot-pass-1" placeholder="Nueva contraseña" required />
+          </div>
+
+          <div class="form-group">
+            <label for="forgot-pass-2">Confirmar contraseña</label>
+            <input type="password" id="forgot-pass-2" placeholder="Repite la contraseña" required />
+          </div>
+
+          <button type="submit" id="btn-forgot-2" class="btn btn-primary btn-block">
+            Guardar Nueva Contraseña
+          </button>
+
+          <div class="auth-footer-links">
+            <button type="button" class="btn-link btn-volver-login">← Regresar al inicio</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Pila lateral derecha de libros (visible en pantallas medianas/grandes) -->
+      <aside class="side-book-stack stack-right" aria-hidden="true">
+        <svg viewBox="0 0 180 220" class="books-illustration">
+          <rect x="20" y="165" width="140" height="26" rx="4" fill="#3b2618" stroke="#1f130c" stroke-width="2"/>
+          <rect x="28" y="170" width="124" height="16" rx="2" fill="#f6efe2"/>
+          <rect x="26" y="138" width="128" height="27" rx="4" fill="#b47b2b" stroke="#6b4613" stroke-width="2"/>
+          <rect x="34" y="143" width="112" height="17" rx="2" fill="#fdf8f0"/>
+          <rect x="30" y="111" width="122" height="27" rx="4" fill="#2d5a43" stroke="#193326" stroke-width="2"/>
+          <line x1="44" y1="117" x2="138" y2="117" stroke="#f6efe2" stroke-width="2"/>
+          <line x1="44" y1="131" x2="138" y2="131" stroke="#f6efe2" stroke-width="2"/>
+          <circle cx="90" cy="84" r="24" fill="#f6efe2" stroke="#b47b2b" stroke-width="3"/>
+          <text x="90" y="90" text-anchor="middle" font-size="22" fill="#3b2618">📖</text>
+        </svg>
+        <p class="library-quote">“La lectura hace al humano completo.”</p>
+      </aside>
+    </div>
+
+    <!-- Repisa inferior decorativa con libros -->
+    <div class="bookshelf-strip shelf-bottom" aria-hidden="true">
+      <div class="wooden-plank"></div>
+      <div class="book-spines-row">
+        <span class="spine s-forest h-md"></span>
+        <span class="spine s-gold h-sm"></span>
+        <span class="spine s-burgundy h-lg"></span>
+        <span class="spine s-navy h-md"></span>
+        <span class="spine s-leather h-lg"></span>
+        <span class="spine s-ochre h-md tilted-rev"></span>
+        <span class="spine s-teal h-lg"></span>
+        <span class="spine s-plum h-md"></span>
+        <span class="spine s-forest h-sm"></span>
+        <span class="spine s-burgundy h-lg"></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== APLICACIÓN PRINCIPAL DE BIBLIOTECA ==================== -->
+  <div id="view-app" class="library-app hidden">
+
+    <!-- Cabecera estilo madera nogal + repisa de libros -->
+    <header class="library-topbar">
+      <div class="topbar-inner">
+        <div class="brand-lockup" id="btn-home" role="button" tabindex="0" title="Ir al inicio">
+          <div class="brand-book-icon">📚</div>
+          <div>
+            <span class="brand-title">Biblioteca CUBO</span>
+            <span class="brand-sub">Sistema de biblioteca</span>
+          </div>
+        </div>
+
+        <!-- Decoración central de lomos de libros en desktop -->
+        <div class="topbar-mini-shelf" aria-hidden="true">
+          <span class="mini-spine" style="background:#8b3a2b; height:26px;"></span>
+          <span class="mini-spine" style="background:#2d5a43; height:32px;"></span>
+          <span class="mini-spine" style="background:#b47b2b; height:24px;"></span>
+          <span class="mini-spine" style="background:#1e3a5f; height:30px;"></span>
+          <span class="mini-spine" style="background:#6b3e26; height:28px;"></span>
+          <span class="mini-spine" style="background:#2f6f6d; height:32px;"></span>
+          <span class="mini-spine" style="background:#7c2d36; height:25px;"></span>
+        </div>
+
+        <div class="topbar-session">
+          <div class="session-badge-group">
+            <span id="lbl-usuario-nombre" class="session-user">Empleado</span>
+            <div class="session-meta-line">
+              <span id="lbl-usuario-rol" class="pill-role">ROL</span>
+              <span id="lbl-tiempo-sesion" class="session-timer" title="Tiempo restante de sesión">⏳ 02:00:00</span>
+            </div>
+          </div>
+          <button type="button" id="btn-cerrar-sesion" class="btn btn-wood-outline btn-sm">
+            Salir
+          </button>
+        </div>
+      </div>
+      <div class="shelf-brass-trim"></div>
+    </header>
+
+    <!-- Marco principal con bordes laterales de estantería en pantallas grandes -->
+    <div class="library-workspace">
+      <div class="side-bookcase-rail rail-left" aria-hidden="true"></div>
+
+      <main class="main-reading-room">
+
+        <!-- BARRA DE BÚSQUEDA SUPERIOR (SIMILITUD + ESTADO DEL LIBRO) -->
+        <section class="catalog-search-banner parchment-card">
+          <div class="search-banner-head">
+            <div>
+              <span class="eyebrow">CATÁLOGO GENERAL</span>
+              <h2>Buscador de Ejemplares</h2>
+            </div>
+            <span class="shelf-tag">Detecta títulos exactos y similares</span>
+          </div>
+
+          <form id="form-buscador-global" class="search-input-wrap" autocomplete="off">
+            <span class="search-icon-left">🔍</span>
+            <input
+              type="text"
+              id="input-buscador-global"
+              placeholder="Escribe el nombre del libro (ej. Matilda, Peter Pan, El Principito)..."
+            />
+            <button type="button" id="btn-limpiar-busqueda" class="btn-clear-input hidden" title="Limpiar">✕</button>
+            <button type="submit" class="btn btn-primary">Buscar</button>
+
+            <!-- Autocompletado en tiempo real -->
+            <div id="lista-sugerencias" class="autocomplete-panel hidden"></div>
+          </form>
+
+          <!-- Panel de resultados al presionar Buscar o elegir sugerencia -->
+          <div id="panel-resultados-busqueda" class="search-results-area hidden">
+            <div class="results-toolbar">
+              <h3 id="titulo-resultados-busqueda">Resultados</h3>
+              <button type="button" id="btn-cerrar-resultados" class="btn btn-ghost btn-sm">
+                Cerrar búsqueda
+              </button>
+            </div>
+            <div id="grid-resultados-busqueda" class="books-cards-grid"></div>
+          </div>
+        </section>
+
+        <!-- ==================== VISTA INICIAL: 2 CARDS DE OPCIONES ==================== -->
+        <section id="sec-home" class="home-modules-section">
+          <div class="shelf-divider">
+            <span>Selecciona un área de trabajo</span>
+          </div>
+
+          <div class="two-cards-grid">
+            <!-- Card 1: Préstamo de libros -->
+            <article class="library-option-card" id="card-ir-prestamos" role="button" tabindex="0">
+              <div class="card-book-ribbon ribbon-burgundy"></div>
+              <div class="option-card-top">
+                <div class="option-icon-box">📖</div>
+                <span class="option-tag">Circulación</span>
+              </div>
+              <div class="option-card-content">
+                <h3>Préstamo de libros</h3>
+                <p>
+                  Consulta el historial mensual con estado <strong>En tiempo</strong> o <strong>Fuera de tiempo</strong>, descarga el PDF del mes o registra un nuevo préstamo.
+                </p>
+              </div>
+              <div class="option-card-footer">
+                <span>Abrir módulo de préstamos</span>
+                <span class="arrow-circle">→</span>
+              </div>
+            </article>
+
+            <!-- Card 2: Organización de libros -->
+            <article class="library-option-card" id="card-ir-organizacion" role="button" tabindex="0">
+              <div class="card-book-ribbon ribbon-forest"></div>
+              <div class="option-card-top">
+                <div class="option-icon-box">🗂️</div>
+                <span class="option-tag">Estanterías</span>
+              </div>
+              <div class="option-card-content">
+                <h3>Organización de libros</h3>
+                <p>
+                  Explora las categorías en columnas de <strong>Disponibles</strong>, <strong>Prestados</strong> y <strong>En mal estado</strong>, reporta libros dañados o registra títulos nuevos.
+                </p>
+              </div>
+              <div class="option-card-footer">
+                <span>Abrir organización</span>
+                <span class="arrow-circle">→</span>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- ==================== MÓDULO 1: PRÉSTAMO DE LIBROS ==================== -->
+        <section id="sec-prestamos" class="module-view hidden">
+          <div class="module-topbar">
+            <button type="button" class="btn btn-ghost btn-volver-inicio">← Volver al inicio</button>
+            <div>
+              <span class="eyebrow">MÓDULO DE CIRCULACIÓN</span>
+              <h2>Préstamo de libros</h2>
+            </div>
+          </div>
+
+          <div class="library-tabs">
+            <button type="button" class="lib-tab active" data-tab-prestamo="listado">
+              📋 Listado de préstamos por mes
+            </button>
+            <button type="button" class="lib-tab" data-tab-prestamo="nuevo">
+              ✍️ Registrar nuevo préstamo
+            </button>
+          </div>
+
+          <!-- OPCIÓN 1A: LISTADO MENSUAL Y PDF -->
+          <div id="sub-prestamos-listado" class="parchment-card">
+            <div class="toolbar-flex">
+              <div class="filters-row">
+                <div class="form-group compact">
+                  <label for="select-mes-prestamos">Mes:</label>
+                  <select id="select-mes-prestamos"></select>
+                </div>
+                <div class="form-group compact">
+                  <label for="select-estado-prestamos">Filtrar:</label>
+                  <select id="select-estado-prestamos">
+                    <option value="TODOS">Todos los préstamos</option>
+                    <option value="ACTIVO">Activos (Pendientes de entrega)</option>
+                    <option value="DEVUELTO">Devueltos</option>
+                  </select>
+                </div>
+              </div>
+
+              <button type="button" id="btn-ver-pdf-mes" class="btn btn-brass">
+                📄 Ver / Descargar PDF del Mes
+              </button>
+            </div>
+
+            <div id="resumen-prestamos-mes" class="metrics-bar"></div>
+
+            <div class="table-scroll">
+              <table class="library-table">
+                <thead>
+                  <tr>
+                    <th>Usuario</th>
+                    <th>DUI</th>
+                    <th>Teléfono</th>
+                    <th>Dirección</th>
+                    <th>Libro</th>
+                    <th>Solicitud</th>
+                    <th>Entrega Est.</th>
+                    <th>Entregó</th>
+                    <th>Recibió</th>
+                    <th>Estado Libro</th>
+                    <th>Estado Préstamo</th>
+                    <th>Acción</th>
+                  </tr>
+                </thead>
+                <tbody id="tbody-prestamos"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- OPCIÓN 1B: FORMULARIO DE PRÉSTAMO -->
+          <div id="sub-prestamos-nuevo" class="parchment-card hidden">
+            <h3>Ficha de Préstamo de Libro</h3>
+            <p class="form-note">
+              Completa los datos del lector. Los campos de recepción quedarán vacíos hasta que el libro sea devuelto.
+            </p>
+            <div id="msg-form-prestamo" class="alert hidden"></div>
+
+            <form id="form-nuevo-prestamo" class="form-grid-2" autocomplete="off">
+              <div class="form-group span-2 relative-field">
+                <label for="prestamo-libro-buscar">Nombre del libro *</label>
+                <input
+                  type="text"
+                  id="prestamo-libro-buscar"
+                  placeholder="Escribe el título del libro para seleccionarlo..."
+                  required
+                />
+                <input type="hidden" id="prestamo-libro-id" required />
+                <small id="prestamo-libro-seleccionado" class="helper-text">
+                  Busca y haz clic sobre un ejemplar disponible de la lista.
+                </small>
+                <div id="prestamo-libro-sugerencias" class="autocomplete-panel hidden"></div>
+              </div>
+
+              <div class="form-group">
+                <label for="prestamo-usuario">Nombre del usuario a prestar *</label>
+                <input type="text" id="prestamo-usuario" placeholder="Nombre completo del lector" required />
+              </div>
+
+              <div class="form-group">
+                <label for="prestamo-dui">DUI *</label>
+                <input type="text" id="prestamo-dui" placeholder="00000000-0" maxlength="10" required />
+              </div>
+
+              <div class="form-group">
+                <label for="prestamo-telefono">Teléfono *</label>
+                <input type="text" id="prestamo-telefono" placeholder="7000-0000" required />
+              </div>
+
+              <div class="form-group">
+                <label for="prestamo-direccion">Dirección *</label>
+                <input type="text" id="prestamo-direccion" placeholder="Colonia, cantón o municipio" required />
+              </div>
+
+              <div class="form-group">
+                <label for="prestamo-fecha-solicitud">Fecha de Solicitud *</label>
+                <input type="date" id="prestamo-fecha-solicitud" required />
+              </div>
+
+              <div class="form-group">
+                <label for="prestamo-fecha-entrega">Fecha a Entregar *</label>
+                <input type="date" id="prestamo-fecha-entrega" required />
+              </div>
+
+              <div class="form-group">
+                <label for="prestamo-entrego">Persona que entregó *</label>
+                <input type="text" id="prestamo-entrego" readonly class="input-locked" />
+              </div>
+
+              <div class="form-group">
+                <label>Persona que recibió / Estado recibido</label>
+                <input
+                  type="text"
+                  value="Vacío al prestar (se completa al recibir el libro)"
+                  disabled
+                  class="input-muted"
+                />
+              </div>
+
+              <div class="form-actions span-2">
+                <button type="submit" id="btn-guardar-prestamo" class="btn btn-primary">
+                  Registrar Préstamo y Actualizar PDF
+                </button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <!-- ==================== MÓDULO 2: ORGANIZACIÓN DE LIBROS ==================== -->
+        <section id="sec-organizacion" class="module-view hidden">
+          <div class="module-topbar">
+            <button type="button" class="btn btn-ghost btn-volver-inicio">← Volver al inicio</button>
+            <div>
+              <span class="eyebrow">ESTANTERÍAS Y CONSERVACIÓN</span>
+              <h2>Organización de libros</h2>
+            </div>
+          </div>
+
+          <div class="library-tabs">
+            <button type="button" class="lib-tab active" data-tab-org="categorias">
+              📚 Categorías y estados
+            </button>
+            <button type="button" class="lib-tab" data-tab-org="mal-estado">
+              ⚠️ Mal estado y eliminación
+            </button>
+            <button type="button" class="lib-tab" data-tab-org="nuevo-libro">
+              ➕ Agregar libro nuevo
+            </button>
+          </div>
+
+          <!-- OPCIÓN 2A: CARDS DE CATEGORÍAS -> 3 COLUMNAS -->
+          <div id="sub-org-categorias">
+            <div id="vista-cards-categorias" class="categories-shelf-grid"></div>
+
+            <div id="vista-detalle-categoria" class="parchment-card hidden">
+              <div class="toolbar-flex">
+                <div>
+                  <button type="button" id="btn-volver-categorias" class="btn btn-ghost btn-sm">
+                    ← Todas las categorías
+                  </button>
+                  <h3 id="titulo-categoria-activa" style="margin-top:8px;">Categoría</h3>
+                </div>
+                <div id="resumen-categoria-activa" class="metrics-bar"></div>
+              </div>
+
+              <div class="three-state-columns">
+                <!-- Columna 1: Disponibles -->
+                <div class="shelf-column col-disp">
+                  <div class="shelf-col-header">
+                    <h4>✅ Disponibles</h4>
+                    <span id="count-col-disponibles" class="badge badge-success">0</span>
+                  </div>
+                  <div id="list-col-disponibles" class="shelf-col-body"></div>
+                </div>
+
+                <!-- Columna 2: Prestados -->
+                <div class="shelf-column col-prest">
+                  <div class="shelf-col-header">
+                    <h4>📖 Prestados</h4>
+                    <span id="count-col-prestados" class="badge badge-warning">0</span>
+                  </div>
+                  <div id="list-col-prestados" class="shelf-col-body"></div>
+                </div>
+
+                <!-- Columna 3: En mal estado -->
+                <div class="shelf-column col-mal">
+                  <div class="shelf-col-header">
+                    <h4>⚠️ En mal estado</h4>
+                    <span id="count-col-mal-estado" class="badge badge-danger">0</span>
+                  </div>
+                  <div id="list-col-mal-estado" class="shelf-col-body"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          
+          <!-- OPCIÓN 2B: BUSCAR, CAMBIAR ESTADO O ELIMINAR LIBRO -->
+          <div id="sub-org-mal-estado" class="parchment-card hidden">
+            <h3>Gestionar Mal Estado o Eliminar Libro</h3>
+            <p class="form-note">
+              Busca un libro para pasarlo a mal estado, restaurar ejemplares dañados a disponibles o eliminarlo de la base de datos.
+            </p>
+
+            <form id="form-buscar-mal-estado" class="inline-search-bar">
+              <input
+                type="text"
+                id="input-buscar-mal-estado"
+                placeholder="Escribe el nombre del libro..."
+                required
+              />
+              <button type="submit" class="btn btn-primary">Buscar</button>
+            </form>
+
+            <div id="msg-mal-estado" class="alert hidden"></div>
+            <div id="resultados-mal-estado" class="damage-results-list"></div>
+          </div>
+
+          <!-- OPCIÓN 2C: AGREGAR LIBRO NUEVO -->
+          <div id="sub-org-nuevo-libro" class="parchment-card hidden">
+            <h3>Agregar Libro Nuevo al Acervo</h3>
+            <p class="form-note">
+              El campo de título de búsqueda se genera automáticamente en minúsculas y sin tildes.
+            </p>
+            <div id="msg-nuevo-libro" class="alert hidden"></div>
+
+            <form id="form-nuevo-libro" class="form-grid-2" autocomplete="off">
+              <div class="form-group">
+                <label for="libro-categoria">Categoría *</label>
+                <input
+                  type="text"
+                  id="libro-categoria"
+                  list="datalist-categorias"
+                  placeholder="Ej. Narrativa, Clásico, Infantil 7-10 Años"
+                  required
+                />
+                <datalist id="datalist-categorias"></datalist>
+              </div>
+
+              <div class="form-group">
+                <label for="libro-titulo">Título *</label>
+                <input type="text" id="libro-titulo" placeholder="Título completo del libro" required />
+              </div>
+
+              <div class="form-group span-2">
+                <label for="libro-titulo-busqueda">Título de búsqueda (automático)</label>
+                <input
+                  type="text"
+                  id="libro-titulo-busqueda"
+                  readonly
+                  class="input-locked"
+                  placeholder="Se completará automáticamente al escribir el título..."
+                />
+              </div>
+
+              <div class="form-group">
+                <label for="libro-autor">Autor/a *</label>
+                <input type="text" id="libro-autor" placeholder="Nombre del autor o autora" required />
+              </div>
+
+              <div class="form-group">
+                <label for="libro-edicion">Edición</label>
+                <input type="text" id="libro-edicion" placeholder="Ej. 1ª, 2ª (opcional)" />
+              </div>
+
+              <div class="form-group">
+                <label for="libro-cantidad">Cantidad de ejemplares *</label>
+                <input type="number" id="libro-cantidad" min="1" max="1000" value="1" required />
+              </div>
+
+              <div class="form-actions span-2">
+                <button type="submit" id="btn-guardar-libro" class="btn btn-primary">
+                  Agregar Libro al Inventario
+                </button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+      </main>
+
+      <div class="side-bookcase-rail rail-right" aria-hidden="true"></div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 1: CONFIRMAR PASAR / QUITAR MAL ESTADO ==================== -->
+  <div id="modal-mal-estado" class="modal-overlay hidden">
+    <div class="modal-card parchment-card">
+      <h3>Confirmar cambio a mal estado</h3>
+      <p id="modal-mal-estado-texto">¿Seguro que deseas pasar este libro a mal estado?</p>
+
+      <div class="form-group" style="margin-top:14px;">
+        <label for="modal-mal-estado-cantidad">Ejemplares a mover:</label>
+        <input type="number" id="modal-mal-estado-cantidad" min="1" value="1" />
+        <small id="modal-mal-estado-max" class="helper-text"></small>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" id="btn-cancelar-mal-estado" class="btn btn-ghost">Cancelar</button>
+        <button type="button" id="btn-confirmar-mal-estado" class="btn btn-danger">
+          Sí, pasar a mal estado
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: CONFIRMAR ELIMINAR LIBRO ==================== -->
+  <div id="modal-eliminar-libro" class="modal-overlay hidden">
+    <div class="modal-card parchment-card">
+      <h3>Eliminar libro de la base de datos</h3>
+      <p id="modal-eliminar-libro-texto">¿Seguro que deseas eliminar este libro permanentemente?</p>
+      <p class="form-note" style="margin-top:8px; color:var(--burgundy);">
+        Esta acción borrará el registro del catálogo y no se puede deshacer.
+      </p>
+
+      <div class="modal-footer">
+        <button type="button" id="btn-cancelar-eliminar-libro" class="btn btn-ghost">Cancelar</button>
+        <button type="button" id="btn-confirmar-eliminar-libro" class="btn btn-danger">
+          Sí, eliminar definitivamente
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: RECIBIR LIBRO DEVUELTO ==================== -->
+  <div id="modal-devolucion" class="modal-overlay hidden">
+    <div class="modal-card parchment-card">
+      <h3>Registrar Recepción de Libro</h3>
+      <p id="modal-devolucion-info" class="form-note"></p>
+      <div id="err-modal-devolucion" class="alert alert-error hidden"></div>
+
+      <form id="form-devolucion">
+        <div class="form-group">
+          <label for="dev-estado-libro">Estado del libro recibido *</label>
+          <select id="dev-estado-libro" required>
+            <option value="Buen estado">Buen estado (Regresa a disponibles)</option>
+            <option value="Mal estado">Mal estado (Pasa a dañados)</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="dev-persona-recibio">Persona que recibió *</label>
+          <input type="text" id="dev-persona-recibio" required />
+        </div>
+
+        <div class="form-group">
+          <label for="dev-fecha">Fecha de recepción *</label>
+          <input type="date" id="dev-fecha" required />
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" id="btn-cancelar-devolucion" class="btn btn-ghost">Cancelar</button>
+          <button type="submit" id="btn-confirmar-devolucion" class="btn btn-primary">
+            Confirmar Recepción
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="./js/api.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>
